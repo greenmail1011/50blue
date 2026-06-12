@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>50藍飲料店</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --yellow: #F5C518;
+      --yellow-light: #FDE880;
+      --yellow-dark: #D4A800;
+      --blue: #1B3A6B;
+      --blue-mid: #2A5298;
+      --blue-light: #4A7BC8;
+      --white: #FFFFFF;
+      --gray-light: #F8F8F6;
+      --gray: #E5E5E0;
+      --text-dark: #1A1A1A;
+      --text-mid: #555;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background: var(--gray-light);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--blue);
+      color: var(--yellow);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      background: var(--yellow);
+      color: var(--blue);
+      font-size: 28px;
+      font-weight: 900;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      letter-spacing: -2px;
+    }
+    .logo-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--yellow);
+      line-height: 1.1;
+    }
+    .logo-text span {
+      font-size: 11px;
+      color: #9BB8E8;
+      letter-spacing: 1px;
+    }
+    .cart-btn {
+      background: var(--yellow);
+      color: var(--blue);
+      border: none;
+      border-radius: 24px;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .cart-btn:hover { background: var(--yellow-dark); }
+    .cart-count {
+      background: var(--blue);
+      color: var(--yellow);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── HERO BANNER ── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+      color: white;
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-bottom: 8px;
+    }
+    .hero p { color: #B8D0F0; font-size: 14px; }
+    .hero-tags {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .hero-tag {
+      background: rgba(245,197,24,0.15);
+      border: 1px solid rgba(245,197,24,0.4);
+      color: var(--yellow);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── CATEGORY TABS ── */
+    .cat-tabs {
+      background: var(--white);
+      border-bottom: 2px solid var(--gray);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .cat-tabs-inner {
+      display: flex;
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .cat-tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-mid);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .cat-tab:hover { color: var(--blue); }
+    .cat-tab.active {
+      color: var(--blue);
+      border-bottom-color: var(--yellow);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    /* ── MENU GRID ── */
+    .menu-section h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--yellow);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .drink-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 2px solid transparent;
+    }
+    .drink-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(27,58,107,0.15);
+    }
+    .drink-card.selected {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(245,197,24,0.3);
+    }
+    .drink-icon {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      position: relative;
+    }
+    .drink-icon .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--yellow);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 2px 8px;
+    }
+    .drink-info {
+      padding: 12px 14px 14px;
+    }
+    .drink-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .drink-desc {
+      font-size: 11px;
+      color: var(--text-mid);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .drink-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue-mid);
+    }
+    .drink-price span {
+      font-size: 11px;
+      color: #999;
+      font-weight: 400;
+    }
+
+    /* ── ORDER PANEL ── */
+    .order-panel {
+      position: sticky;
+      top: 82px;
+      height: fit-content;
+    }
+    .order-box {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    .order-box h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray);
+    }
+    .selected-drink-info {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+      border-radius: 12px;
+      padding: 16px;
+      color: white;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .selected-drink-emoji { font-size: 36px; }
+    .selected-drink-detail h4 { font-size: 16px; font-weight: 700; color: var(--yellow); }
+    .selected-drink-detail p { font-size: 12px; color: #9BB8E8; }
+
+    /* Option groups */
+    .opt-group { margin-bottom: 16px; }
+    .opt-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .opt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--gray);
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-mid);
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--blue-light); color: var(--blue); }
+    .chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--yellow);
+    }
+    .chip.topping.active {
+      background: var(--yellow);
+      border-color: var(--yellow-dark);
+      color: var(--blue);
+    }
+    .chip.size.active {
+      background: var(--blue-mid);
+      border-color: var(--blue-mid);
+      color: white;
+    }
+
+    /* Add to Cart */
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .qty-label { font-size: 13px; font-weight: 700; color: var(--text-mid); }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      background: white;
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .qty-btn:hover { background: var(--blue); color: var(--yellow); }
+    .qty-num { font-size: 18px; font-weight: 800; color: var(--blue); min-width: 20px; text-align: center; }
+    .add-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--yellow);
+      color: var(--blue);
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .add-btn:hover { background: var(--yellow-dark); }
+    .add-btn:disabled { background: var(--gray); color: #999; cursor: not-allowed; }
+
+    /* ── CART ── */
+    .cart-section h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray);
+    }
+    .cart-empty {
+      text-align: center;
+      color: #bbb;
+      padding: 20px 0;
+      font-size: 13px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray);
+      gap: 8px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-name { font-size: 13px; font-weight: 700; color: var(--blue); }
+    .cart-item-detail { font-size: 11px; color: var(--text-mid); line-height: 1.5; margin-top: 2px; }
+    .cart-item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cart-item-price { font-size: 14px; font-weight: 800; color: var(--blue-mid); white-space: nowrap; }
+    .remove-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid #ddd;
+      background: white;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .remove-btn:hover { background: #fee; border-color: #f99; color: #e44; }
+    .cart-total {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .cart-total-label { font-size: 14px; font-weight: 600; color: #9BB8E8; }
+    .cart-total-price { font-size: 24px; font-weight: 900; color: var(--yellow); }
+    .checkout-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--yellow);
+      color: var(--blue);
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+    .checkout-btn:hover { background: var(--yellow-dark); }
+    .checkout-btn:disabled { background: var(--gray); color: #999; cursor: not-allowed; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--blue);
+      color: var(--yellow);
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 999;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── ORDER SUCCESS MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 24px;
+      padding: 40px 36px;
+      text-align: center;
+      max-width: 340px;
+      width: 90%;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-icon { font-size: 64px; margin-bottom: 16px; }
+    .modal h3 { font-size: 22px; font-weight: 800; color: var(--blue); margin-bottom: 8px; }
+    .modal p { color: var(--text-mid); font-size: 14px; margin-bottom: 24px; }
+    .modal-btn {
+      background: var(--yellow);
+      color: var(--blue);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-btn:hover { background: var(--yellow-dark); }
+
+    .no-items { color: #aaa; font-size: 13px; padding: 8px 0; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-badge">50</div>
+      <div class="logo-text">
+        <h1>50藍飲料店</h1>
+        <span>現調好茶・新鮮現做</span>
+      </div>
+    </div>
+    <button class="cart-btn" onclick="scrollToCart()">
+      🧾 訂單
+      <div class="cart-count" id="cartCount">0</div>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>🧋 新鮮現調，每一杯都是堅持</h2>
+  <p>精選茶葉，好料配好茶 — 全程手工現做</p>
+  <div class="hero-tags">
+    <span class="hero-tag">無香料添加</span>
+    <span class="hero-tag">現調新鮮</span>
+    <span class="hero-tag">自由搭配甜度冰塊</span>
+    <span class="hero-tag">好料自由加</span>
+  </div>
+</div>
+
+<!-- CATEGORY TABS -->
+<div class="cat-tabs">
+  <div class="cat-tabs-inner" id="catTabs"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- MENU -->
+  <div>
+    <div class="menu-section">
+      <h3 id="catTitle">純茶系列</h3>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </div>
+
+  <!-- ORDER PANEL -->
+  <div class="order-panel" id="orderPanel">
+    <!-- Customization -->
+    <div class="order-box" id="customizeBox">
+      <h3>🎨 客製化</h3>
+
+      <div id="noDrinkMsg" style="color:#bbb;font-size:13px;text-align:center;padding:20px 0;">
+        ← 請選擇飲品
+      </div>
+
+      <div id="customizeInner" style="display:none;">
+        <div class="selected-drink-info">
+          <div class="selected-drink-emoji" id="selEmoji"></div>
+          <div class="selected-drink-detail">
+            <h4 id="selName"></h4>
+            <p id="selDesc"></p>
+          </div>
+        </div>
+
+        <!-- Size -->
+        <div class="opt-group">
+          <div class="opt-label">📏 杯型</div>
+          <div class="opt-chips" id="sizeChips"></div>
+        </div>
+
+        <!-- Sweetness -->
+        <div class="opt-group">
+          <div class="opt-label">🍬 甜度</div>
+          <div class="opt-chips" id="sweetnessChips"></div>
+        </div>
+
+        <!-- Ice -->
+        <div class="opt-group">
+          <div class="opt-label">🧊 冰塊</div>
+          <div class="opt-chips" id="iceChips"></div>
+        </div>
+
+        <!-- Toppings -->
+        <div class="opt-group">
+          <div class="opt-label">🧋 加料 <span style="color:#bbb;font-weight:400;">(+$5 / 項)</span></div>
+          <div class="opt-chips" id="toppingChips"></div>
+        </div>
+
+        <!-- Qty -->
+        <div class="qty-row">
+          <span class="qty-label">數量</span>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-num" id="qtyNum">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+
+        <button class="add-btn" id="addBtn" onclick="addToCart()">
+          加入訂單 — $<span id="addPrice">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cart -->
+    <div class="order-box" id="cartSection">
+      <h3>🛒 我的訂單</h3>
+      <div id="cartList"><div class="cart-empty">訂單是空的，點左邊的飲品開始點餐！</div></div>
+      <div id="cartSummary" style="display:none;">
+        <div class="cart-total">
+          <span class="cart-total-label">訂單總計</span>
+          <span class="cart-total-price">$<span id="totalPrice">0</span></span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">確認訂單 ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ 已加入訂單！</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>訂單已送出！</h3>
+    <p>謝謝您的訂購！<br>我們正在為您準備新鮮好喝的飲品 ☕</p>
+    <button class="modal-btn" onclick="closeModal()">繼續點餐</button>
+  </div>
+</div>
+
+<script>
+  // ── DATA ──
+  const categories = ['純茶系列','奶茶系列','特調系列','果茶系列','奶蓋系列'];
+
+  const menu = {
+    '純茶系列': [
+      { id:1, name:'茉莉綠茶', emoji:'🍵', desc:'清香回甘，百搭基底', prices:{中:35,大:45}, popular:false },
+      { id:2, name:'阿薩姆紅茶', emoji:'🫖', desc:'濃郁茶味，醇厚甘甜', prices:{中:35,大:45}, popular:true },
+      { id:3, name:'四季春青茶', emoji:'🌿', desc:'台灣經典青茶，清爽回甘', prices:{中:35,大:45}, popular:false },
+      { id:4, name:'黃金烏龍茶', emoji:'🍂', desc:'茶香明顯，烏龍愛好者首選', prices:{中:35,大:45}, popular:false },
+    ],
+    '奶茶系列': [
+      { id:5, name:'波霸奶茶', emoji:'🧋', desc:'三十年不敗，大顆QQ波霸', prices:{中:50,大:60}, popular:true },
+      { id:6, name:'紅茶拿鐵', emoji:'☕', desc:'現調鮮奶，濃醇升級', prices:{中:50,大:60}, popular:false },
+      { id:7, name:'奶綠', emoji:'🍵', desc:'綠茶奶香，清淡版奶茶', prices:{中:45,大:55}, popular:false },
+      { id:8, name:'黃金烏龍奶', emoji:'🥛', desc:'烏龍×鮮奶，淡雅清香', prices:{中:50,大:60}, popular:false },
+      { id:9, name:'綠茶拿鐵', emoji:'🍵', desc:'清爽系奶茶，茶味十足', prices:{中:50,大:60}, popular:false },
+    ],
+    '特調系列': [
+      { id:10, name:'四季春珍波椰', emoji:'🌺', desc:'珍珠+波霸+椰果三重奏', prices:{中:40,大:50}, popular:true },
+      { id:11, name:'冰淇淋紅茶', emoji:'🍦', desc:'融化後風味更特別', prices:{中:50,大:60}, popular:true },
+      { id:12, name:'波霸紅茶拿鐵', emoji:'🧋', desc:'波霸×鮮奶紅茶，Rosé同款', prices:{中:55,大:65}, popular:true },
+      { id:13, name:'麵茶拿鐵', emoji:'🫙', desc:'懷舊麵茶香，古早味重現', prices:{中:55,大:65}, popular:false },
+    ],
+    '果茶系列': [
+      { id:14, name:'金桔檸檬', emoji:'🍋', desc:'酸甜解膩，夏日首選', prices:{中:45,大:55}, popular:true },
+      { id:15, name:'柚子茶', emoji:'🍊', desc:'清甜柚香，自然清爽', prices:{中:45,大:55}, popular:false },
+      { id:16, name:'百香果綠茶', emoji:'🌟', desc:'熱帶果香，提神醒腦', prices:{中:50,大:60}, popular:false },
+      { id:17, name:'芒果青茶', emoji:'🥭', desc:'香甜芒果，清涼消暑', prices:{中:50,大:60}, popular:false },
+    ],
+    '奶蓋系列': [
+      { id:18, name:'四季奶青瑪奇朵', emoji:'🎨', desc:'青茶×奶蓋，分層視覺美', prices:{中:55,大:65}, popular:true },
+      { id:19, name:'烏龍奶蓋', emoji:'🫧', desc:'烏龍為底，鹹甜奶蓋', prices:{中:55,大:65}, popular:false },
+      { id:20, name:'紅茶奶蓋', emoji:'🍶', desc:'濃厚紅茶，奶蓋細緻', prices:{中:55,大:65}, popular:false },
+    ],
+  };
+
+  const sizes = ['中','大'];
+  const sweetness = ['全糖','少糖','半糖','微糖','無糖'];
+  const iceOptions = ['正常冰','少冰','去冰','熱'];
+  const toppings = [
+    { name:'波霸', price:5 },
+    { name:'珍珠', price:5 },
+    { name:'椰果', price:5 },
+    { name:'燕麥', price:5 },
+    { name:'布丁', price:5 },
+    { name:'仙草', price:5 },
+    { name:'小珍珠', price:5 },
+  ];
+
+  // ── STATE ──
+  let currentCat = '純茶系列';
+  let selectedDrink = null;
+  let selectedSize = '中';
+  let selectedSweet = '全糖';
+  let selectedIce = '正常冰';
+  let selectedToppings = new Set();
+  let qty = 1;
+  let cart = [];
+
+  // ── INIT ──
+  function init() {
+    // Category tabs
+    const tabContainer = document.getElementById('catTabs');
+    categories.forEach(cat => {
+      const tab = document.createElement('div');
+      tab.className = 'cat-tab' + (cat === currentCat ? ' active' : '');
+      tab.textContent = cat;
+      tab.onclick = () => selectCat(cat);
+      tabContainer.appendChild(tab);
+    });
+
+    // Option chips
+    buildChips('sizeChips', sizes, selectedSize, (v) => { selectedSize = v; updatePrice(); }, 'size');
+    buildChips('sweetnessChips', sweetness, selectedSweet, (v) => { selectedSweet = v; }, 'sweet');
+    buildChips('iceChips', iceOptions, selectedIce, (v) => { selectedIce = v; }, 'ice');
+    buildToppingChips();
+
+    renderMenu();
+  }
+
+  function buildChips(containerId, items, activeVal, onChange, type='') {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    items.forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = `chip ${type}` + (item === activeVal ? ' active' : '');
+      chip.textContent = item;
+      chip.onclick = () => {
+        el.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        onChange(item);
+      };
+      el.appendChild(chip);
+    });
+  }
+
+  function buildToppingChips() {
+    const el = document.getElementById('toppingChips');
+    el.innerHTML = '';
+    toppings.forEach(t => {
+      const chip = document.createElement('div');
+      chip.className = 'chip topping';
+      chip.textContent = t.name;
+      chip.onclick = () => {
+        if (selectedToppings.has(t.name)) {
+          selectedToppings.delete(t.name);
+          chip.classList.remove('active');
+        } else {
+          selectedToppings.add(t.name);
+          chip.classList.add('active');
+        }
+        updatePrice();
+      };
+      el.appendChild(chip);
+    });
+  }
+
+  function selectCat(cat) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent === cat);
+    });
+    document.getElementById('catTitle').textContent = cat;
+    selectedDrink = null;
+    document.getElementById('customizeInner').style.display = 'none';
+    document.getElementById('noDrinkMsg').style.display = 'block';
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+    const drinks = menu[currentCat] || [];
+    drinks.forEach(drink => {
+      const card = document.createElement('div');
+      card.className = 'drink-card' + (selectedDrink && selectedDrink.id === drink.id ? ' selected' : '');
+      card.innerHTML = `
+        <div class="drink-icon">
+          <span>${drink.emoji}</span>
+          ${drink.popular ? '<span class="badge">人氣</span>' : ''}
+        </div>
+        <div class="drink-info">
+          <div class="drink-name">${drink.name}</div>
+          <div class="drink-desc">${drink.desc}</div>
+          <div class="drink-price">$${drink.prices['中']} <span>起 / 中杯</span></div>
+        </div>
+      `;
+      card.onclick = () => selectDrink(drink, card);
+      grid.appendChild(card);
+    });
+  }
+
+  function selectDrink(drink, card) {
+    selectedDrink = drink;
+    selectedToppings.clear();
+    qty = 1;
+    document.getElementById('qtyNum').textContent = 1;
+
+    document.querySelectorAll('.drink-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    document.getElementById('selEmoji').textContent = drink.emoji;
+    document.getElementById('selName').textContent = drink.name;
+    document.getElementById('selDesc').textContent = drink.desc;
+
+    document.getElementById('noDrinkMsg').style.display = 'none';
+    document.getElementById('customizeInner').style.display = 'block';
+
+    // Reset toppings UI
+    buildToppingChips();
+    // Reset size
+    buildChips('sizeChips', sizes, selectedSize, (v) => { selectedSize = v; updatePrice(); }, 'size');
+
+    updatePrice();
+    document.getElementById('orderPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function updatePrice() {
+    if (!selectedDrink) return;
+    const base = selectedDrink.prices[selectedSize] || 0;
+    const topPrice = selectedToppings.size * 5;
+    const total = (base + topPrice) * qty;
+    document.getElementById('addPrice').textContent = total;
+  }
+
+  function changeQty(delta) {
+    qty = Math.max(1, qty + delta);
+    document.getElementById('qtyNum').textContent = qty;
+    updatePrice();
+  }
+
+  function addToCart() {
+    if (!selectedDrink) return;
+    const base = selectedDrink.prices[selectedSize];
+    const topPrice = selectedToppings.size * 5;
+    const unitPrice = base + topPrice;
+
+    cart.push({
+      id: Date.now(),
+      drink: selectedDrink,
+      size: selectedSize,
+      sweet: selectedSweet,
+      ice: selectedIce,
+      toppings: [...selectedToppings],
+      qty,
+      unitPrice,
+    });
+
+    renderCart();
+    showToast(`已加入 ${selectedDrink.name} ×${qty}`);
+
+    // Reset
+    selectedToppings.clear();
+    buildToppingChips();
+    qty = 1;
+    document.getElementById('qtyNum').textContent = 1;
+    updatePrice();
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartList');
+    const summary = document.getElementById('cartSummary');
+    document.getElementById('cartCount').textContent = cart.reduce((s,i) => s+i.qty, 0);
+
+    if (cart.length === 0) {
+      list.innerHTML = '<div class="cart-empty">訂單是空的，點左邊的飲品開始點餐！</div>';
+      summary.style.display = 'none';
+      return;
+    }
+
+    list.innerHTML = '';
+    let total = 0;
+    cart.forEach(item => {
+      const subtotal = item.unitPrice * item.qty;
+      total += subtotal;
+
+      const details = [
+        `${item.size}杯・${item.sweet}・${item.ice}`,
+        item.toppings.length ? `加料：${item.toppings.join('、')}` : '',
+      ].filter(Boolean).join('<br>');
+
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.innerHTML = `
+        <div style="flex:1;">
+          <div class="cart-item-name">${item.drink.emoji} ${item.drink.name} ×${item.qty}</div>
+          <div class="cart-item-detail">${details}</div>
+        </div>
+        <div class="cart-item-right">
+          <span class="cart-item-price">$${subtotal}</span>
+          <button class="remove-btn" onclick="removeItem(${item.id})">✕</button>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+
+    document.getElementById('totalPrice').textContent = total;
+    summary.style.display = 'block';
+  }
+
+  function removeItem(id) {
+    cart = cart.filter(i => i.id !== id);
+    renderCart();
+  }
+
+  function checkout() {
+    if (cart.length === 0) return;
+    document.getElementById('modalOverlay').classList.add('open');
+    cart = [];
+    renderCart();
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    selectedDrink = null;
+    document.getElementById('customizeInner').style.display = 'none';
+    document.getElementById('noDrinkMsg').style.display = 'block';
+    document.querySelectorAll('.drink-card').forEach(c => c.classList.remove('selected'));
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = '✅ ' + msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function scrollToCart() {
+    document.getElementById('cartSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  init();
+</script>
+</body>
+</html>
